@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { Dashboard } from './components/Dashboard';
@@ -15,6 +15,8 @@ import { AICopilot } from './components/AICopilot';
 import { LanguageProvider, useLanguage } from './lib/LanguageContext';
 import { ThemeProvider, useTheme } from './lib/ThemeContext';
 import { AutonomousModule } from './modules/AutonomousModule';
+import { FinancialIntelModule } from './modules/FinancialIntelModule';
+import { NeuralGatewayModule } from './modules/NeuralGatewayModule';
 
 const ModulePlaceholder = ({ name }: { name: string }) => (
   <div className="p-8 border border-border bg-card rounded-none technical-grid min-h-[400px] flex items-center justify-center">
@@ -40,10 +42,20 @@ function AppContent() {
   const { t, language } = useLanguage();
   const { theme } = useTheme();
 
+  useEffect(() => {
+    const handleSwitch = (e: any) => {
+      setCurrentModule(e.detail);
+    };
+    window.addEventListener('switch-module', handleSwitch);
+    return () => window.removeEventListener('switch-module', handleSwitch);
+  }, []);
+
   const renderModule = () => {
     switch (currentModule) {
       case 'dashboard': return <Dashboard />;
       case 'autonomous': return <AutonomousModule />;
+      case 'neural-gateway': return <NeuralGatewayModule />;
+      case 'finance-intel': return <FinancialIntelModule />;
       case 'accounting': return <AccountingModule />;
       case 'inventory': return <InventoryModule />;
       case 'manufacturing': return <ManufacturingModule />;
@@ -58,15 +70,23 @@ function AppContent() {
   };
 
   return (
-    <div className="flex h-screen bg-background text-foreground overflow-hidden border-4 border-border select-none flex-col transition-colors duration-300">
-      <div className="flex-1 flex overflow-hidden">
+    <div className="flex h-screen bg-background text-foreground overflow-hidden border-4 border-white/5 select-none flex-col transition-colors duration-500">
+      <div className="star-bg overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-full opacity-30">
+          <div className="absolute top-[10%] left-[20%] w-64 h-64 bg-indigo-500/20 rounded-full blur-[100px] animate-pulse-slow" />
+          <div className="absolute top-[60%] left-[80%] w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] animate-pulse-slow" />
+          <div className="absolute top-[30%] left-[50%] w-48 h-48 bg-cyan-500/10 rounded-full blur-[80px] animate-pulse-slow" />
+        </div>
+      </div>
+
+      <div className="flex-1 flex overflow-hidden backdrop-blur-[2px]">
         <Sidebar currentModule={currentModule} setModule={setCurrentModule} />
         
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
           <TopBar />
           
-          <main className="flex-1 overflow-y-auto p-8 bg-background technical-grid relative pb-32">
-            <div className="max-w-[1500px] mx-auto">
+          <main className="flex-1 overflow-y-auto p-8 technical-grid relative pb-32">
+            <div className="max-w-[1500px] mx-auto z-10 relative">
               {renderModule()}
             </div>
           </main>
@@ -74,19 +94,19 @@ function AppContent() {
         </div>
       </div>
 
-      <footer className="h-8 bg-indigo-600 px-6 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-white shrink-0 z-50">
+      <footer className="h-10 bg-indigo-600/80 backdrop-blur-md px-6 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-white shrink-0 z-50 border-t border-white/10">
         <div className="flex items-center gap-6">
-          <span className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+          <span className="flex items-center gap-3">
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse shadow-[0_0_10px_white]" />
             {language === 'id' ? "Status Node Inti: Optimal" : "Core Node Status: Optimized"}
           </span>
-          <span className="opacity-50">|</span>
-          <span>{t.common.sovereignty}: {t.common.indonesia}</span>
-          <span className="opacity-50">|</span>
-          <span>ISO 27001 {t.common.compliance.toUpperCase()}</span>
+          <span className="opacity-30">/</span>
+          <span className="text-white/60">{t.common.sovereignty}: <span className="text-white">{t.common.indonesia}</span></span>
+          <span className="opacity-30">/</span>
+          <span className="text-white/60">ISO 27001 <span className="text-white">{t.common.compliance.toUpperCase()}</span></span>
         </div>
         <div className="flex items-center gap-4">
-          <span className="font-mono">AE-X99-PROD // NEXUS-BOS v4.2.0</span>
+          <span className="font-mono text-indigo-200">AE-X99-PROD // NEXUS-BOS v4.2.0</span>
         </div>
       </footer>
 
